@@ -1,0 +1,26 @@
+<div *ngIf="cart === null" class="state">Loading cart...</div>
+
+<div *ngIf="cart !== null && cart.length === 0" class="state">
+  Your cart is empty.
+</div>
+
+<div *ngIf="cart !== null && cart.length > 0" class="box">
+  <div class="row" *ngFor="let item of cart">
+    <div class="left">
+      <div class="name">{{ item.product.name }}</div>
+      <div class="muted">₪{{ item.product.price }} each</div>
+    </div>
+
+    <input
+      class="qty"
+      [ngModel]="item.quantity"
+      (ngModelChange)="onQty(item.product.id, $event)"
+      type="number"
+      min="0"
+    />
+  </div>
+
+  <div class="total">
+    Total: ₪{{ total() | number:'1.2-2' }}
+  </div>
+</div>

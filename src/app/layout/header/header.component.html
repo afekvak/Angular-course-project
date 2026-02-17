@@ -1,0 +1,13 @@
+<header class="header">
+  <div class="brand" routerLink="/">TechHub</div>
+
+  <nav class="nav">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+    <a routerLink="/products" routerLinkActive="active">Products</a>
+    <a routerLink="/cart" routerLinkActive="active">Cart</a>
+  </nav>
+
+  <button class="theme-toggle" (click)="toggleTheme()" [title]="currentTheme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'">
+    {{ currentTheme === 'light' ? '🌙' : '☀️' }}
+  </button>
+</header>

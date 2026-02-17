@@ -1,0 +1,13 @@
+<h2>Your Cart</h2>
+
+<app-cart-summary
+  [cart]="cart$ | async"
+  (quantityChange)="update($event.productId, $event.quantity)"
+></app-cart-summary>
+
+<div class="cart-actions">
+  <button class="btn btn-secondary" (click)="clear()">Clear Cart</button>
+  <button class="btn btn-primary" (click)="checkout()" [disabled]="(cartItems$ | async)?.length === 0">
+    Proceed to Checkout
+  </button>
+</div>

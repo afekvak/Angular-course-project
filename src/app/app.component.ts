@@ -1,12 +1,17 @@
-import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component } from '@angular/core';                       // Angular core
+import { RouterOutlet } from '@angular/router';                  // Router outlet
+import { HeaderComponent } from './layout/header/header.component'; // Header component
+import { FooterComponent } from './layout/footer/footer.component'; // Footer component
+import { ToastContainerComponent } from './components/toast-container/toast-container.component'; // Toast container
+import { ThemeService } from './core/services/theme.service';   // Theme service
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  standalone: true,
+  imports: [RouterOutlet, HeaderComponent, FooterComponent, ToastContainerComponent],
   templateUrl: './app.component.html',
-  styleUrl: './app.component.scss'
+  styleUrls: ['./app.component.scss']
 })
 export class AppComponent {
-  title = 'minishop';
+  constructor(private readonly themeService: ThemeService) {}
 }

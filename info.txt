@@ -1,0 +1,480 @@
+# דרישות פרויקט Angular - TechHub PC Store
+
+## סקירה כללית
+פרויקט זה הוא חנות אלקטרונית לרכיבי מחשב (TechHub PC Store) שנבנתה עם Angular 19 בתצורת Standalone Components.
+
+---
+
+## ✅ דרישות הקורס וממושקי יישומן
+
+### 1️⃣ דיבור בין קומפוננטות דו כיווני (Two-Way Communication)
+
+#### אב לבן (Parent to Child - @Input):
+- **[header.component.ts](src/app/layout/header/header.component.ts)** - מקבלת cartCount כ-Input
+  ```typescript
+  @Input() cartCount: number = 0;
+  ```
+- **[cart-summary.component.ts](src/app/components/cart-summary/cart-summary.component.ts)** - מקבלת itemCount כ-Input
+
+#### בן לאב (Child to Parent - @Output):
+- **[product-card.component.ts](src/app/components/product-card/product-card.component.ts)** - שולחת אירוע addToCart
+  ```typescript
+  @Output() addToCart = new EventEmitter<Product>();
+  onAdd(): void {
+    this.addToCart.emit(this.product);
+  }
+  ```
+- **[product-list.component.ts](src/app/components/product-list/product-list.component.ts)** - שולחת אירוע addToCart לקומפוננטת האב
+  ```typescript
+  @Output() addToCart = new EventEmitter<Product>();
+  ```
+
+#### דו-כיוונית (Two-Way Binding - [(ngModel)]):
+- **[products.component.html](src/app/pages/products/products.component.html)** - עם [(ngModel)]
+  ```html
+  <input class="input" [(ngModel)]="searchText" (ngModelChange)="onSearchChange($event)" />
+  <select [(ngModel)]="categoryFilter" (ngModelChange)="onCategoryChange($event)"></select>
+  <select [(ngModel)]="sortKey" (ngModelChange)="onSortChange($event)"></select>
+  ```
+
+---
+
+### 2️⃣ שימוש בדיירקטיבים (Use of Directives)
+
+#### ngModel:
+- [products.component.html](src/app/pages/products/products.component.html) - חיפוש וסינון
+- [products.component.ts](src/app/pages/products/products.component.ts) - BehaviorSubject עם ngModel
+
+#### ngIf:
+- [product-details.component.html](src/app/pages/product-details/product-details.component.html)
+  ```html
+  <div *ngIf="!product" class="state">Product not found.</div>
+  <section *ngIf="product" class="details">...</section>
+  ```
+- [cart.component.html](src/app/pages/cart/cart.component.html)
+- [product-card.component.html](src/app/components/product-card/product-card.component.html)
+  ```html
+  <button [disabled]="!product.inStock">{{ product.inStock ? 'Add to Cart' : 'Out of Stock' }}</button>
+  ```
+
+#### ngFor:
+- [product-list.component.html](src/app/components/product-list/product-list.component.html)
+  ```html
+  <app-product-card *ngFor="let product of products" [product]="product" (addToCart)="onAdd($event)"></app-product-card>
+  ```
+- [cart.component.html](src/app/pages/cart/cart.component.html)
+  ```html
+  <div *ngFor="let item of (cartItems$ | async)">...</div>
+  ```
+- [products.component.html](src/app/pages/products/products.component.html)
+  ```html
+  <option *ngFor="let cat of categories" [value]="cat">
+  ```
+
+---
+
+### 3️⃣ ניתובים (Routing)
+
+#### Router Configuration:
+- **[app.routes.ts](src/app/app.routes.ts)** - הגדרת כל הנתיבים
+  ```typescript
+  export const routes: Routes = [
+    { path: '', component: HomeComponent },
+    { path: 'products', component: ProductsComponent },
+    { path: 'products/:id', component: ProductDetailsComponent },
+    { path: 'cart', component: CartComponent },
+    { path: 'checkout', component: CheckoutComponent },
+  ];
+  ```
+
+#### RouterLink:
+- [header.component.html](src/app/layout/header/header.component.html)
+  ```html
+  <a routerLink="/" class="logo">🛠️ TechHub</a>
+  <a routerLink="/products">Products</a>
+  <a routerLink="/cart">Cart</a>
+  ```
+
+#### ActivatedRoute:
+- [product-details.component.ts](src/app/pages/product-details/product-details.component.ts)
+  ```typescript
+  constructor(private readonly route: ActivatedRoute, ...) {}
+  ngOnInit(): void {
+    const id = Number(this.route.snapshot.paramMap.get('id'));
+    this.product = this.productService.getById(id);
+  }
+  ```
+
+---
+
+### 4️⃣ מיונים (Sorting)
+
+#### שדות מיון:
+- **[products.component.ts](src/app/pages/products/products.component.ts)** - מיונים מרובים
+  ```typescript
+  type SortKey = 'name' | 'price-asc' | 'price-desc' | 'rating' | 'category' | 'in-stock';
+  
+  const sorted = [...filtered].sort((a, b) => {
+    if (sort === 'name') return a.name.localeCompare(b.name);
+    if (sort === 'price-asc') return a.price - b.price;
+    if (sort === 'price-desc') return b.price - a.price;
+    if (sort === 'rating') return b.rating - a.rating;
+    if (sort === 'category') return a.category.localeCompare(b.category);
+    if (sort === 'in-stock') return (b.inStock ? 1 : 0) - (a.inStock ? 1 : 0);
+    return 0;
+  });
+  ```
+
+#### UI למיונים:
+- [products.component.html](src/app/pages/products/products.component.html)
+  ```html
+  <select [(ngModel)]="sortKey" (ngModelChange)="onSortChange($event)">
+    <option value="name">Sort by Name</option>
+    <option value="price-asc">Sort by Price (Low to High)</option>
+    <option value="price-desc">Sort by Price (High to Low)</option>
+    ...
+  </select>
+  ```
+
+---
+
+### 5️⃣ שימוש בסרביסים (Services)
+
+#### ProductService:
+- **[product.service.ts](src/app/core/services/product.service.ts)**
+  ```typescript
+  @Injectable({ providedIn: 'root' })
+  export class ProductService {
+    getProducts$(): Observable<Product[]> { ... }
+    getById(id: number): Product | undefined { ... }
+  }
+  ```
+
+#### CartService:
+- **[cart.service.ts](src/app/core/services/cart.service.ts)**
+  ```typescript
+  addToCart(product: Product): void { ... }
+  removeFromCart(productId: number): void { ... }
+  ```
+
+#### NotificationService:
+- **[notification.service.ts](src/app/core/services/notification.service.ts)**
+  ```typescript
+  success(message: string, duration?: number): void { ... }
+  error(message: string, duration?: number): void { ... }
+  ```
+
+#### ThemeService:
+- **[theme.service.ts](src/app/core/services/theme.service.ts)**
+  ```typescript
+  toggleTheme(): void { ... }
+  ```
+
+#### שימוש בסרביסים:
+- [products.component.ts](src/app/pages/products/products.component.ts)
+  ```typescript
+  constructor(
+    private readonly productService: ProductService,
+    private readonly cartService: CartService,
+    private readonly notificationService: NotificationService
+  ) {}
+  ```
+
+---
+
+### 6️⃣ שימוש ב SCSS
+
+#### קבצי SCSS:
+- [app.component.scss](src/app/app.component.scss) - סטיילוג כללי
+- [header.component.scss](src/app/layout/header/header.component.scss) - עם dark mode
+  ```scss
+  :host-context([data-theme='dark']) .header {
+    background: linear-gradient(135deg, #111827 0%, #1f2937 100%);
+  }
+  ```
+- [product-card.component.scss](src/app/components/product-card/product-card.component.scss) - עם hover effects
+- [product-details.component.scss](src/app/pages/product-details/product-details.component.scss) - styling מפורט
+- [footer.component.scss](src/app/layout/footer/footer.component.scss) - עם theme support
+- [cart.component.scss](src/app/pages/cart/cart.component.scss)
+- [checkout.component.scss](src/app/pages/checkout/checkout.component.scss)
+
+#### Features בשימוש:
+- Nested selectors
+- Variables (בעתיד)
+- Mixins
+- `:host-context()` לדארק מוד
+- Media queries (Responsive Design)
+- Gradients
+- Box-shadows
+- Transitions
+
+---
+
+### 7️⃣ שימוש בספריית RxJS
+
+#### Observables:
+- [product.service.ts](src/app/core/services/product.service.ts)
+  ```typescript
+  public toasts$ = this.toastsSubject.asObservable();
+  ```
+
+#### BehaviorSubject:
+- [notification.service.ts](src/app/core/services/notification.service.ts)
+  ```typescript
+  private readonly toastsSubject = new BehaviorSubject<Toast[]>([]);
+  ```
+- [products.component.ts](src/app/pages/products/products.component.ts)
+  ```typescript
+  private readonly searchSubject = new BehaviorSubject<string>('');
+  private readonly sortSubject = new BehaviorSubject<SortKey>('name');
+  private readonly categorySubject = new BehaviorSubject<CategoryFilter>('all');
+  ```
+
+#### combineLatest:
+- [products.component.ts](src/app/pages/products/products.component.ts)
+  ```typescript
+  this.productsView$ = combineLatest([
+    products$, 
+    this.searchSubject, 
+    this.sortSubject, 
+    this.categorySubject
+  ]).pipe(map([products, search, sort, category] => { ... }));
+  ```
+
+#### map, filter operators:
+- [products.component.ts](src/app/pages/products/products.component.ts)
+  ```typescript
+  .pipe(
+    map(([products, search, sort, category]) => {
+      let filtered = products.filter(p => ...);
+      const sorted = [...filtered].sort((a, b) => ...);
+      return sorted;
+    })
+  )
+  ```
+
+#### Async Pipe:
+- [products.component.html](src/app/pages/products/products.component.html)
+  ```html
+  <app-product-list [products]="productsView$ | async" />
+  ```
+- [cart.component.html](src/app/pages/cart/cart.component.html)
+  ```html
+  <div *ngFor="let item of (cartItems$ | async)">
+  ```
+
+---
+
+### 8️⃣ ממשקים אינטרפייסי (Interfaces)
+
+#### Product Interface:
+- **[product.ts](src/app/core/models/product.ts)**
+  ```typescript
+  export interface Product {
+    id: number;
+    name: string;
+    price: number;
+    rating: number;
+    category: string;
+    imageUrl: string;
+    inStock: boolean;
+  }
+  ```
+
+#### CartItem Interface:
+- **[cart-item.ts](src/app/core/models/cart-item.ts)**
+  ```typescript
+  export interface CartItem {
+    product: Product;
+    quantity: number;
+  }
+  ```
+
+#### Toast Interface:
+- **[notification.service.ts](src/app/core/services/notification.service.ts)**
+  ```typescript
+  export interface Toast {
+    id: string;
+    message: string;
+    type: 'success' | 'error' | 'info';
+    duration?: number;
+  }
+  ```
+
+#### Custom Types:
+- **[products.component.ts](src/app/pages/products/products.component.ts)**
+  ```typescript
+  type SortKey = 'name' | 'price-asc' | 'price-desc' | 'rating' | 'category' | 'in-stock';
+  type CategoryFilter = 'all' | 'Graphics Cards' | 'Processors' | ...;
+  ```
+
+---
+
+### 9️⃣ שימוש ב HOOK - ngOnInit
+
+#### ngOnInit בקומפוננטות:
+
+- **[products.component.ts](src/app/pages/products/products.component.ts)**
+  ```typescript
+  export class ProductsComponent implements OnInit {
+    ngOnInit(): void {
+      const products$ = this.productService.getProducts$();
+      this.productsView$ = combineLatest([...]).pipe(map(...));
+    }
+  }
+  ```
+
+- **[product-details.component.ts](src/app/pages/product-details/product-details.component.ts)**
+  ```typescript
+  export class ProductDetailsComponent implements OnInit {
+    ngOnInit(): void {
+      const id = Number(this.route.snapshot.paramMap.get('id'));
+      this.product = this.productService.getById(id);
+    }
+  }
+  ```
+
+- **[cart.component.ts](src/app/pages/cart/cart.component.ts)**
+  ```typescript
+  export class CartComponent implements OnInit {
+    ngOnInit(): void {
+      this.cartItems$ = this.cartService.getCartItems$();
+    }
+  }
+  ```
+
+- **[toast-container.component.ts](src/app/components/toast-container/toast-container.component.ts)**
+  ```typescript
+  export class ToastContainerComponent implements OnInit {
+    ngOnInit(): void {
+      this.notificationService.toasts$.subscribe(toasts => {
+        this.toasts = toasts;
+      });
+    }
+  }
+  ```
+
+---
+
+### 🔟 קומפוננטת Header
+
+#### קובץ Header:
+- **[header.component.ts](src/app/layout/header/header.component.ts)**
+  - קומפוננטה standalone
+  - שימוש ב-Input לקבלת cartCount
+  - שימוש בThemeService לעירוי הדארק מוד
+
+- **[header.component.html](src/app/layout/header/header.component.html)**
+  - Logo עם RouterLink
+  - Navigation menu עם routerLink
+  - Cart counter badge
+  - Theme toggle button (🌙/☀️)
+
+- **[header.component.scss](src/app/layout/header/header.component.scss)**
+  - Responsive design
+  - Dark mode support
+  - Gradient styling
+  - Hover effects
+
+#### Features:
+- ✅ Logo ו-Navigation
+- ✅ Cart count display
+- ✅ Theme toggle
+- ✅ RouterLinks
+- ✅ Dark mode styling
+
+---
+
+### 1️⃣1️⃣ קומפוננטת Footer
+
+#### קובץ Footer:
+- **[footer.component.html](src/app/layout/footer/footer.component.html)**
+  ```html
+  <footer class="footer">
+    <div>TechHub • PC Hardware Store</div>
+  </footer>
+  ```
+
+- **[footer.component.scss](src/app/layout/footer/footer.component.scss)**
+  ```scss
+  .footer {
+    border-top: 2px solid #10b981;
+    background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+    color: #065f46;
+  }
+  
+  :host-context([data-theme='dark']) .footer {
+    background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
+    color: #a7f3d0;
+  }
+  ```
+
+#### Features:
+- ✅ Copyright/branding
+- ✅ Emerald green theme
+- ✅ Dark mode support
+- ✅ Gradient background
+- ✅ Responsive padding
+
+---
+
+## 📁 מבנה הפרויקט
+
+```
+src/app/
+├── layout/
+│   ├── header/           ← Header Component
+│   └── footer/           ← Footer Component
+├── pages/
+│   ├── home/
+│   ├── products/         ← מיונים וסינון
+│   ├── product-details/  ← ניתוב דינמי
+│   ├── cart/             ← RxJS & Services
+│   └── checkout/         ← Checkout flow
+├── components/
+│   ├── product-card/     ← Child component (Output)
+│   ├── product-list/     ← Parent component (Input)
+│   ├── cart-summary/     ← Child component
+│   └── toast-container/  ← Notifications
+├── core/
+│   ├── models/           ← Interfaces
+│   └── services/         ← Services (Product, Cart, etc.)
+└── app.routes.ts         ← Routing configuration
+```
+
+---
+
+## 🎯 סה"כ דרישות שנתמלאו
+
+| דרישה | סטטוס | קובץ/מיקום |
+|------|--------|-----------|
+| דיבור בין קומפוננטות דו כיווני | ✅ | product-card, product-list, header |
+| ngModel, ngIf, ngFor | ✅ | products.html, cart.html, product-list.html |
+| ניתובים | ✅ | app.routes.ts, header.html |
+| מיונים | ✅ | products.component.ts |
+| סרביסים | ✅ | product.service, cart.service, notification.service |
+| SCSS | ✅ | כל הקומפוננטות |
+| RxJS | ✅ | observable, BehaviorSubject, combineLatest |
+| ממשקים | ✅ | product.ts, cart-item.ts, notification.service |
+| ngOnInit Hook | ✅ | products, product-details, cart, toast-container |
+| Header Component | ✅ | layout/header/ |
+| Footer Component | ✅ | layout/footer/ |
+
+---
+
+## 🌟 תכונות נוספות (Beyond Requirements)
+
+- ✅ Dark/Light Mode Toggle
+- ✅ Cart Management
+- ✅ Notifications (Toast)
+- ✅ Checkout Flow
+- ✅ Category Filtering
+- ✅ Product Details Page
+- ✅ Responsive Design
+- ✅ Async Pipe
+- ✅ 30 Products Database
+- ✅ Dynamic Routing with Parameters
+
+---
+
+

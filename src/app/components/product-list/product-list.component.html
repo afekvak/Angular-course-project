@@ -1,0 +1,15 @@
+<div *ngIf="products === null" class="state">
+  Loading products...
+</div>
+
+<div *ngIf="products !== null && products.length === 0" class="state">
+  No products found.
+</div>
+
+<div class="grid" *ngIf="products !== null && products.length > 0">
+  <app-product-card
+    *ngFor="let p of products"
+    [product]="p"
+    (add)="onAdd($event)"
+  ></app-product-card>
+</div>

@@ -1,0 +1,46 @@
+<div *ngIf="!product" class="state">
+  Product not found.
+</div>
+
+<section *ngIf="product" class="details">
+  <div class="image-container">
+    <img class="hero" [src]="product.imageUrl" [alt]="product.name" />
+  </div>
+
+  <div class="info">
+    <h1>{{ product.name }}</h1>
+    <p class="category">{{ product.category }}</p>
+    
+    <div class="rating">
+      <span class="stars">⭐ {{ product.rating }}</span>
+      <span class="badge" [class.in-stock]="product.inStock" [class.out-stock]="!product.inStock">
+        {{ product.inStock ? '✓ In Stock' : '✗ Out of Stock' }}
+      </span>
+    </div>
+
+    <p class="description">Premium {{ product.category.toLowerCase() }} component optimized for high performance and reliability.</p>
+    
+    <div class="price-section">
+      <p class="price">₪{{ product.price }}</p>
+    </div>
+
+    <div class="specs">
+      <div class="spec">
+        <span class="label">Category:</span>
+        <span class="value">{{ product.category }}</span>
+      </div>
+      <div class="spec">
+        <span class="label">Rating:</span>
+        <span class="value">{{ product.rating }}/5.0</span>
+      </div>
+      <div class="spec">
+        <span class="label">Status:</span>
+        <span class="value">{{ product.inStock ? 'Available' : 'Not Available' }}</span>
+      </div>
+    </div>
+
+    <button class="btn" (click)="add()" [disabled]="!product.inStock">
+      {{ product.inStock ? 'Add to Cart' : 'Out of Stock' }}
+    </button>
+  </div>
+</section>

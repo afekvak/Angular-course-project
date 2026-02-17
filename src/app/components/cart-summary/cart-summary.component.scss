@@ -1,0 +1,118 @@
+.state {
+  padding: 32px 24px;
+  border: 2px dashed #d1d5db;
+  border-radius: 12px;
+  color: #6b7280;
+  text-align: center;
+  font-size: 16px;
+  background-color: #f9fafb;
+
+  [data-theme='dark'] & {
+    border-color: #475569;
+    color: #94a3b8;
+    background-color: #1e293b;
+  }
+}
+
+.box {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px;
+  background: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+  [data-theme='dark'] & {
+    background: #1e293b;
+    border-color: #334155;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  }
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 8px;
+  border-bottom: 1px solid #f3f4f6;
+  transition: all 0.3s ease;
+
+  [data-theme='dark'] & {
+    border-bottom-color: #334155;
+  }
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:hover {
+    background-color: #f9fafb;
+    border-radius: 8px;
+
+    [data-theme='dark'] & {
+      background-color: #334155;
+    }
+  }
+}
+
+.left {
+  flex: 1;
+}
+
+.name {
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 4px;
+  color: #1a1a1a;
+
+  [data-theme='dark'] & {
+    color: #e0e7ff;
+  }
+}
+
+.muted {
+  color: #6b7280;
+  font-size: 13px;
+
+  [data-theme='dark'] & {
+    color: #94a3b8;
+  }
+}
+
+.qty {
+  width: 80px;
+  padding: 8px 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  transition: all 0.3s ease;
+  background-color: white;
+
+  [data-theme='dark'] & {
+    background-color: #334155;
+    border-color: #475569;
+    color: #e0e7ff;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  }
+}
+
+.total {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 2px solid #e5e7eb;
+  font-weight: 800;
+  font-size: 18px;
+  text-align: right;
+  color: #10b981;
+
+  [data-theme='dark'] & {
+    border-top-color: #334155;
+    color: #6ee7b7;
+  }
+}

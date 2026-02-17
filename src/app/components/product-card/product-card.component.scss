@@ -1,0 +1,120 @@
+.card {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  overflow: hidden;
+  background: white;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  [data-theme='dark'] & {
+    background: #1e293b;
+    border-color: #334155;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  }
+
+  &:hover {
+    border-color: #10b981;
+    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.15);
+    transform: translateY(-4px);
+
+    [data-theme='dark'] & {
+      box-shadow: 0 8px 24px rgba(110, 231, 183, 0.15);
+    }
+  }
+}
+
+.img-wrap {
+  display: block;
+  overflow: hidden;
+  position: relative;
+
+  img {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s ease;
+  }
+
+  &:hover img {
+    transform: scale(1.08);
+  }
+}
+
+.content {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.title {
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 6px;
+  line-height: 1.4;
+  color: #1a1a1a;
+
+  [data-theme='dark'] & {
+    color: #e0e7ff;
+  }
+}
+
+.meta {
+  color: #6b7280;
+  font-size: 13px;
+  margin-bottom: 10px;
+
+  [data-theme='dark'] & {
+    color: #94a3b8;
+  }
+}
+
+.price {
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 12px;
+  color: #10b981;
+
+  [data-theme='dark'] & {
+    color: #6ee7b7;
+  }
+}
+
+.btn {
+  width: 100%;
+  margin-top: auto;
+  padding: 11px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  border: none;
+  border-radius: 8px;
+  background-color: #10b981;
+  color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+
+  &:hover:not(:disabled) {
+    background-color: #059669;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+    transform: translateY(-1px);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  &:disabled {
+    background-color: #d1d5db;
+    cursor: not-allowed;
+    opacity: 0.7;
+
+    [data-theme='dark'] & {
+      background-color: #475569;
+    }
+  }
+}

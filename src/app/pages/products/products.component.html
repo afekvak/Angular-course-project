@@ -1,0 +1,28 @@
+<section class="toolbar">
+  <input
+    class="input"
+    [(ngModel)]="searchText"
+    (ngModelChange)="onSearchChange($event)"
+    placeholder="Search by name or category"
+  />
+
+  <select class="select" [(ngModel)]="categoryFilter" (ngModelChange)="onCategoryChange($event)">
+    <option *ngFor="let cat of categories" [value]="cat">
+      {{ cat === 'all' ? 'All Categories' : cat }}
+    </option>
+  </select>
+
+  <select class="select" [(ngModel)]="sortKey" (ngModelChange)="onSortChange($event)">
+    <option value="name">Sort by Name</option>
+    <option value="price-asc">Sort by Price (Low to High)</option>
+    <option value="price-desc">Sort by Price (High to Low)</option>
+    <option value="rating">Sort by Rating</option>
+    <option value="category">Sort by Category</option>
+    <option value="in-stock">In Stock First</option>
+  </select>
+</section>
+
+<app-product-list
+  [products]="productsView$ | async"
+  (addToCart)="onAddToCart($event)"
+></app-product-list>

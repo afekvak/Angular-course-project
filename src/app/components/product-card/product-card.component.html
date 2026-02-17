@@ -1,0 +1,15 @@
+<article class="card">
+  <a class="img-wrap" [routerLink]="['/products', product.id]">
+    <img [src]="product.imageUrl" [alt]="product.name" />
+  </a>
+
+  <div class="content">
+    <div class="title">{{ product.name }}</div>
+    <div class="meta">{{ product.category }} • ⭐ {{ product.rating }}</div>
+    <div class="price">₪{{ product.price }}</div>
+
+    <button class="btn" (click)="onAdd()" [disabled]="!product.inStock">
+      {{ product.inStock ? 'Add to Cart' : 'Out of Stock' }}
+    </button>
+  </div>
+</article>
